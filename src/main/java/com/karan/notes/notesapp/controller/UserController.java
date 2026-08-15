@@ -1,4 +1,4 @@
-package com.karan.notes.notesapp.controlelr;
+package com.karan.notes.notesapp.controller;
 
 
 import com.karan.notes.notesapp.dto.UserRequestDto;
