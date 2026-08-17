@@ -6,6 +6,7 @@ import com.karan.notes.notesapp.dto.NoteListResponseDto;
 import com.karan.notes.notesapp.dto.NoteRequestDto;
 import com.karan.notes.notesapp.entity.Note;
 import com.karan.notes.notesapp.entity.User;
+import com.karan.notes.notesapp.exception.ResourceNotFoundException;
 import com.karan.notes.notesapp.repository.NoteRepository;
 import com.karan.notes.notesapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class NoteService {
     // create a new note
     public NoteDetailResponseDto createNote(UUID ownerId, NoteRequestDto noteRequestDto){
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         Note note = new Note();
 
@@ -40,7 +41,7 @@ public class NoteService {
     public NoteDetailResponseDto getNoteById(UUID noteId, UUID ownerId){
 
         Note note = noteRepository.findByIdAndOwnerId(noteId, ownerId)
-                .orElseThrow(()-> new IllegalArgumentException("Note not found") );
+                .orElseThrow(()-> new ResourceNotFoundException("Note not found") );
 
         return convertToDetailDto(note);
 
@@ -49,7 +50,7 @@ public class NoteService {
     // update note
     public NoteDetailResponseDto updateNote(UUID noteId, UUID ownerId, NoteRequestDto noteRequestDto){
         Note note = noteRepository.findByIdAndOwnerId(noteId, ownerId)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         note.setTitle(noteRequestDto.getTitle());
         if(noteRequestDto.getContent()!=null)
@@ -62,7 +63,7 @@ public class NoteService {
     //soft delete the note (move to trash)
     public void softDeleteNote(UUID noteId, UUID ownerId){
         Note note = noteRepository.findByIdAndOwnerId(noteId,ownerId)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         note.setTrashed(true);
 
@@ -72,10 +73,10 @@ public class NoteService {
     // restore from trash.
     public void restoreNote(UUID noteId, UUID ownerId){
         Note note = noteRepository.findByIdAndOwnerId(noteId,ownerId)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         if(!note.isTrashed()){
-            throw new IllegalArgumentException("Note is not in trash");
+            throw new ResourceNotFoundException("Note is not in trash");
         }
         note.setTrashed(false);
         noteRepository.save(note);
@@ -107,7 +108,7 @@ public class NoteService {
     // Enable Sharing
     public NoteDetailResponseDto enableSharing(UUID noteId, UUID ownerId){
         Note note = noteRepository.findByIdAndOwnerId(noteId,ownerId)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         if(!note.isShared()){
             note.setShared(true);
@@ -120,7 +121,7 @@ public class NoteService {
     // Disable Sharing
     public NoteDetailResponseDto disableSharing(UUID noteId, UUID ownerId){
         Note note = noteRepository.findByIdAndOwnerId(noteId,ownerId)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         if(note.isShared()){
             note.setShared(false);
@@ -132,7 +133,7 @@ public class NoteService {
 
     public NoteDetailResponseDto getPublicNote(String shareToken){
         Note note = noteRepository.findByShareTokenAndSharedTrue(shareToken)
-                .orElseThrow(()->new IllegalArgumentException("Note not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Note not found"));
 
         return convertToDetailDto(note);
     }
